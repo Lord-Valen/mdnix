@@ -1,0 +1,7 @@
+{"v":"1.1.0"
+,"i":{
+"nixpkgs":{"sn":"nixpkgs-src","kd":[1,{"ft":0,"ur":"https://github.com/NixOS/nixpkgs/archive/241313f4e8e508cb9b13278c2b0fa25b9ca27163.tar.gz","ms":[]}],"ha":{"al":0,"vl":"sha256-vlHUuqAcbcH2RKmHbPiuQzbv1pnzzavXnI62RD0bqCU="},"fv":"241313f4e8e508cb9b13278c2b0fa25b9ca27163","ps":[]}
+,"with-inputs":{"sn":"with-inputs-src","kd":[1,{"ft":0,"ur":"https://github.com/denful/with-inputs/archive/0.4.0.tar.gz","ms":[]}],"ha":{"al":0,"vl":"sha256-+5PhPac62BQglTB8yGBC9LLxBV1jCkpSLMH//Cx+W3I="},"fv":"0.4.0","ps":[]}
+}
+,"p":{}
+}
