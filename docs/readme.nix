@@ -17,6 +17,7 @@ let
     ln
     kids
     refs
+    loose
     flow
     ul
     ol
@@ -97,7 +98,7 @@ in
     ]
   )
 
-  (p "Optional extras (`children`, `footnote`) attach through `kids`/`refs` — verbs applied to a block, not a raw attrset merge:")
+  (p "Optional extras attach through combinators — verbs applied to a block, not a raw attrset merge:")
 
   (table
     [
@@ -107,6 +108,8 @@ in
     [
       [ "`kids children block`" "attaches `children` to `block`" ]
       [ "`refs ids block`" "attaches `footnote = ids` to `block`" ]
+      [ "`lang language block`" "attaches `lang` to `block` (used by `code`)" ]
+      [ "[`loose block`](#lists)" "attaches `tight = false` to `block`" ]
     ]
   )
 
@@ -345,6 +348,34 @@ in
       ] (p "two"))
       (p "three")
     ])
+  ])
+
+  (p ''
+    Lists default to *tight*: items are separated by a single newline, no blank line between them.
+    `loose block` sets `tight = false` on `block`, separating items with a blank line instead.
+    This also applies to a list rendering as a sibling of another block: a tight list gets no blank line before it,
+    a loose one does.
+    Blockquotes use the same `tight`/`loose` mechanism.
+  '')
+
+  (lang "nix" (code ''
+    mdnix.lib.render [
+      (mdnix.lib.loose (
+        mdnix.lib.ul [
+          { type = "paragraph"; text = "desktop"; }
+          { type = "paragraph"; text = "laptop"; }
+        ]
+      ))
+    ]
+  ''))
+
+  (mdOut [
+    (loose (
+      ul [
+        (p "desktop")
+        (p "laptop")
+      ]
+    ))
   ])
 
   (h 2 "Blockquotes")

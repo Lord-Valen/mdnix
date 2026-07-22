@@ -44,12 +44,14 @@ One per machine.
 | [`footnoteRef`](#fragments) (fragment) | `fnref id` | `{ type = "footnoteRef"; id; }` |
 | [`link`](#links) (fragment) | `ln text url` | `{ type = "link"; text; url; }` |
 
-Optional extras (`children`, `footnote`) attach through `kids`/`refs` — verbs applied to a block, not a raw attrset merge:
+Optional extras attach through combinators — verbs applied to a block, not a raw attrset merge:
 
 | Combinator | Effect |
 | :--- | :--- |
 | `kids children block` | attaches `children` to `block` |
 | `refs ids block` | attaches `footnote = ids` to `block` |
+| `lang language block` | attaches `lang` to `block` (used by `code`) |
+| [`loose block`](#lists) | attaches `tight = false` to `block` |
 
 ```nix
 mdnix.lib.render [
@@ -257,6 +259,29 @@ mdnix.lib.render [
    1. one
    2. two
 3. three
+```
+
+Lists default to *tight*: items are separated by a single newline, no blank line between them.
+`loose block` sets `tight = false` on `block`, separating items with a blank line instead.
+This also applies to a list rendering as a sibling of another block: a tight list gets no blank line before it,
+a loose one does.
+Blockquotes use the same `tight`/`loose` mechanism.
+
+```nix
+mdnix.lib.render [
+  (mdnix.lib.loose (
+    mdnix.lib.ul [
+      { type = "paragraph"; text = "desktop"; }
+      { type = "paragraph"; text = "laptop"; }
+    ]
+  ))
+]
+```
+
+```markdown
+- desktop
+
+- laptop
 ```
 
 ## Blockquotes
