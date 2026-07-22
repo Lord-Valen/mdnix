@@ -29,18 +29,22 @@ One per machine.
 
 `mdnix.lib` exports a constructor per block type, terser than the raw attrset:
 
-- `h level text` — heading
-- `p content` — paragraph; a string is `text` as-is (a multiline string literal works directly, sembr line breaks intact); a list containing fragments becomes `children` instead (see [Fragments](#fragments))
-- `code text` — code block, no language by default (see `lang` below)
-- `fn id text` — footnote content, `text` a plain string like `p`
-- `ul items` / `ol items` — unordered/ordered list (see [Lists](#lists))
-- `quote children` — blockquote (see [Blockquotes](#blockquotes))
-- `text text` / `fnref id` / `ln text url` — three fragment types, for use inside `p` or `children` (see [Fragments](#fragments), [Links](#links))
+| Constructor | Builds |
+| :--- | :--- |
+| `h level text` | heading |
+| `p content` | paragraph; a string is `text` as-is (a multiline string literal works directly, sembr line breaks intact); a list containing fragments becomes `children` instead (see [Fragments](#fragments)) |
+| `code text` | code block, no language by default (see `lang` below) |
+| `fn id text` | footnote content, `text` a plain string like `p` |
+| `ul items` / `ol items` | unordered/ordered list (see [Lists](#lists)) |
+| `quote children` | blockquote (see [Blockquotes](#blockquotes)) |
+| `text text` / `fnref id` / `ln text url` | three fragment types, for use inside `p` or `children` (see [Fragments](#fragments), [Links](#links)) |
 
 Optional extras (`children`, `footnote`) attach through `kids`/`refs` — verbs applied to a block, not a raw attrset merge:
 
-- `kids children block` — attaches `children` to `block`
-- `refs ids block` — attaches `footnote = ids` to `block`
+| Combinator | Effect |
+| :--- | :--- |
+| `kids children block` | attaches `children` to `block` |
+| `refs ids block` | attaches `footnote = ids` to `block` |
 
 ```nix
 mdnix.lib.render [
@@ -129,7 +133,6 @@ ATX headings (`## text`) are single-line by markdown syntax.
 
 ## Block types
 
-```markdown
 | Type | Shape |
 | :--- | :--- |
 | `heading` | `{ type = "heading"; level; text; footnote ? [ ]; }` |
@@ -143,7 +146,6 @@ ATX headings (`## text`) are single-line by markdown syntax.
 | `text` (fragment) | `{ type = "text"; text; }` |
 | `footnoteRef` (fragment) | `{ type = "footnoteRef"; id; }` |
 | `link` (fragment) | `{ type = "link"; text; url; }` |
-```
 
 ## Nesting
 
@@ -409,8 +411,10 @@ its *content*, declared once as a `footnote` block,
 and its *references* —
 the `[^id]` markers pointing at that content from wherever it's discussed.
 
-- `footnote = [ id ... ]` on a `heading` or `paragraph` appends the marker(s) after that block's whole text — the common case, no fragments needed.
-- a `footnoteRef` fragment (see [Fragments](#fragments)) places a single marker at an exact point inside a block's text.
+| Mechanism | Places the marker |
+| :--- | :--- |
+| `footnote = [ id ... ]` on a `heading` or `paragraph` | after that block's whole text — the common case, no fragments needed |
+| a `footnoteRef` fragment (see [Fragments](#fragments)) | at an exact point inside a block's text |
 
 `footnote` *blocks* (the content) can appear anywhere in the tree,
 at any depth.

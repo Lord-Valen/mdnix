@@ -73,22 +73,40 @@ in
 
   (p "`mdnix.lib` exports a constructor per block type, terser than the raw attrset:")
 
-  (p ''
-    - `h level text` — heading
-    - `p content` — paragraph; a string is `text` as-is (a multiline string literal works directly, sembr line breaks intact); a list containing fragments becomes `children` instead (see [Fragments](#fragments))
-    - `code text` — code block, no language by default (see `lang` below)
-    - `fn id text` — footnote content, `text` a plain string like `p`
-    - `ul items` / `ol items` — unordered/ordered list (see [Lists](#lists))
-    - `quote children` — blockquote (see [Blockquotes](#blockquotes))
-    - `text text` / `fnref id` / `ln text url` — three fragment types, for use inside `p` or `children` (see [Fragments](#fragments), [Links](#links))
-  '')
+  (table
+    [
+      (align "left" "Constructor")
+      (align "left" "Builds")
+    ]
+    [
+      [ "`h level text`" "heading" ]
+      [
+        "`p content`"
+        "paragraph; a string is `text` as-is (a multiline string literal works directly, sembr line breaks intact); a list containing fragments becomes `children` instead (see [Fragments](#fragments))"
+      ]
+      [ "`code text`" "code block, no language by default (see `lang` below)" ]
+      [ "`fn id text`" "footnote content, `text` a plain string like `p`" ]
+      [ "`ul items` / `ol items`" "unordered/ordered list (see [Lists](#lists))" ]
+      [ "`quote children`" "blockquote (see [Blockquotes](#blockquotes))" ]
+      [
+        "`text text` / `fnref id` / `ln text url`"
+        "three fragment types, for use inside `p` or `children` (see [Fragments](#fragments), [Links](#links))"
+      ]
+    ]
+  )
 
   (p "Optional extras (`children`, `footnote`) attach through `kids`/`refs` — verbs applied to a block, not a raw attrset merge:")
 
-  (p ''
-    - `kids children block` — attaches `children` to `block`
-    - `refs ids block` — attaches `footnote = ids` to `block`
-  '')
+  (table
+    [
+      (align "left" "Combinator")
+      (align "left" "Effect")
+    ]
+    [
+      [ "`kids children block`" "attaches `children` to `block`" ]
+      [ "`refs ids block`" "attaches `footnote = ids` to `block`" ]
+    ]
+  )
 
   (lang "nix" (code ''
     mdnix.lib.render [
@@ -185,27 +203,25 @@ in
 
   (h 2 "Block types")
 
-  (mdOut [
-    (table
-      [
-        (align "left" "Type")
-        (align "left" "Shape")
-      ]
-      [
-        [ "`heading`" "`{ type = \"heading\"; level; text; footnote ? [ ]; }`" ]
-        [ "`paragraph`" "`{ type = \"paragraph\"; text; footnote ? [ ]; }`" ]
-        [ "`code`" "`{ type = \"code\"; lang ? \"\"; text; }`" ]
-        [ "`footnote`" "`{ type = \"footnote\"; id; text; }`" ]
-        [ "`list`" "`{ type = \"list\"; ordered ? false; children; }` (see [Lists](#lists))" ]
-        [ "`blockquote`" "`{ type = \"blockquote\"; children; }` (see [Blockquotes](#blockquotes))" ]
-        [ "`table`" "`{ type = \"table\"; header; rows; }` (see [Tables](#tables))" ]
-        [ "table cell" "`{ text; }` or `{ children; }`, plus optional `align ? null`" ]
-        [ "`text` (fragment)" "`{ type = \"text\"; text; }`" ]
-        [ "`footnoteRef` (fragment)" "`{ type = \"footnoteRef\"; id; }`" ]
-        [ "`link` (fragment)" "`{ type = \"link\"; text; url; }`" ]
-      ]
-    )
-  ])
+  (table
+    [
+      (align "left" "Type")
+      (align "left" "Shape")
+    ]
+    [
+      [ "`heading`" "`{ type = \"heading\"; level; text; footnote ? [ ]; }`" ]
+      [ "`paragraph`" "`{ type = \"paragraph\"; text; footnote ? [ ]; }`" ]
+      [ "`code`" "`{ type = \"code\"; lang ? \"\"; text; }`" ]
+      [ "`footnote`" "`{ type = \"footnote\"; id; text; }`" ]
+      [ "`list`" "`{ type = \"list\"; ordered ? false; children; }` (see [Lists](#lists))" ]
+      [ "`blockquote`" "`{ type = \"blockquote\"; children; }` (see [Blockquotes](#blockquotes))" ]
+      [ "`table`" "`{ type = \"table\"; header; rows; }` (see [Tables](#tables))" ]
+      [ "table cell" "`{ text; }` or `{ children; }`, plus optional `align ? null`" ]
+      [ "`text` (fragment)" "`{ type = \"text\"; text; }`" ]
+      [ "`footnoteRef` (fragment)" "`{ type = \"footnoteRef\"; id; }`" ]
+      [ "`link` (fragment)" "`{ type = \"link\"; text; url; }`" ]
+    ]
+  )
 
   (h 2 "Nesting")
 
@@ -529,10 +545,22 @@ in
     the `[^id]` markers pointing at that content from wherever it's discussed.
   '')
 
-  (p ''
-    - `footnote = [ id ... ]` on a `heading` or `paragraph` appends the marker(s) after that block's whole text — the common case, no fragments needed.
-    - a `footnoteRef` fragment (see [Fragments](#fragments)) places a single marker at an exact point inside a block's text.
-  '')
+  (table
+    [
+      (align "left" "Mechanism")
+      (align "left" "Places the marker")
+    ]
+    [
+      [
+        "`footnote = [ id ... ]` on a `heading` or `paragraph`"
+        "after that block's whole text — the common case, no fragments needed"
+      ]
+      [
+        "a `footnoteRef` fragment (see [Fragments](#fragments))"
+        "at an exact point inside a block's text"
+      ]
+    ]
+  )
 
   (p ''
     `footnote` *blocks* (the content) can appear anywhere in the tree,
