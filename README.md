@@ -4,9 +4,8 @@ Markdown as typed Nix data.
 A document is a list of tagged block attrsets;
 `render` turns that list into markdown text.
 
-No hand-built strings, no heredoc surgery for things like footnote placement.
-The block *is* the data,
-and the renderer is the only place that knows markdown syntax.
+Blocks are plain attrsets.
+The renderer is the only place that knows markdown syntax.
 
 ## Usage
 
@@ -28,8 +27,7 @@ One per machine.
 
 ## Constructors
 
-Raw block attrsets are the actual data shape, but typing them out in full gets heavy fast.
-`mdnix.lib` also exports a constructor per block type — same data, terser to write:
+`mdnix.lib` exports a constructor per block type, terser than the raw attrset:
 
 - `h level text` — heading
 - `p content` — paragraph; a string is `text` as-is (a multiline string literal works directly, sembr line breaks intact); a list containing fragments becomes `children` instead (see [Fragments](#fragments))
@@ -75,22 +73,17 @@ one two
 three four
 ```
 
-Wrapping only ever splits on word boundaries.
-A word longer than `lineLength` gets its own overlong line rather than being cut mid-word.
-It also accounts for real ancestor prefixes:
-a paragraph nested inside a list item or blockquote has its effective width reduced
-by however many characters that marker or `> ` actually consumes,
-so the wrapped *and* prefixed result still fits within `lineLength`
+Wrapping splits only on word boundaries.
+A word longer than `lineLength` gets its own overlong line.
+A paragraph nested inside a list item or blockquote has its effective width reduced
+by however many characters that marker or `> ` consumes
 (see [Lists](#lists) and [Blockquotes](#blockquotes)).
 
-If `text` already contains a line break,
-`lineLength` does nothing to it —
-not even reflowing an overlong line,
-since there's no length limit that would recover the author's intended break point.
-This is what makes `lineLength` compatible with [Semantic Line Breaks](https://sembr.org/):
-author `text` with one clause per line and those breaks are never touched,
-no matter how long a line runs.
-`lineLength` only ever applies to a paragraph with no breaks in it at all.
+If `text` already contains a line break, `lineLength` does nothing to it,
+not even reflowing an overlong line.
+`lineLength` only applies to a paragraph with no breaks in it at all,
+compatible with [Semantic Line Breaks](https://sembr.org/):
+one clause per line, untouched regardless of length.
 
 ```nix
 mdnix.lib.renderWith { lineLength = 40; } [
@@ -107,11 +100,9 @@ Second sentence, broken at the comma,
 follows after.
 ```
 
-Sometimes a multiline string literal is just convenient authoring, not sembr —
-say, prose wrapped in an editor at some arbitrary width, with no intended meaning to the breaks.
 `flow text` collapses embedded line breaks into spaces before anything else sees the string,
-so nothing is left for `lineLength` to treat as an authored break;
-the result reflows normally, as if it had been written on one line to begin with.
+for a multiline literal that's just editor-wrapped prose rather than sembr.
+The result reflows normally under `lineLength`.
 
 ```nix
 mdnix.lib.renderWith { lineLength = 7; } [
@@ -134,30 +125,31 @@ four
 ```
 
 ATX headings (`## text`) are single-line by markdown syntax.
-`lineLength` never touches heading text,
-since wrapping it would produce invalid markdown.
+`lineLength` never touches heading text.
 
 ## Block types
 
-- `heading` — `{ type = "heading"; level; text; footnote ? [ ]; }`
-- `paragraph` — `{ type = "paragraph"; text; footnote ? [ ]; }`
-- `code` — `{ type = "code"; lang ? ""; text; }`
-- `footnote` — `{ type = "footnote"; id; text; }`
-- `list` — `{ type = "list"; ordered ? false; children; }` (see [Lists](#lists))
-- `blockquote` — `{ type = "blockquote"; children; }` (see [Blockquotes](#blockquotes))
-- `table` — `{ type = "table"; header; rows; }`, `header` a list of cells, `rows` a list of cell lists, one per row (see [Tables](#tables))
-- table cell — `{ text; }` or `{ children; }` like any other text-or-fragments content, plus optional `align ? null`
-- `text` (fragment) — `{ type = "text"; text; }`
-- `footnoteRef` (fragment) — `{ type = "footnoteRef"; id; }`
-- `link` (fragment) — `{ type = "link"; text; url; }`
+```markdown
+| Type | Shape |
+| :--- | :--- |
+| `heading` | `{ type = "heading"; level; text; footnote ? [ ]; }` |
+| `paragraph` | `{ type = "paragraph"; text; footnote ? [ ]; }` |
+| `code` | `{ type = "code"; lang ? ""; text; }` |
+| `footnote` | `{ type = "footnote"; id; text; }` |
+| `list` | `{ type = "list"; ordered ? false; children; }` (see [Lists](#lists)) |
+| `blockquote` | `{ type = "blockquote"; children; }` (see [Blockquotes](#blockquotes)) |
+| `table` | `{ type = "table"; header; rows; }` (see [Tables](#tables)) |
+| table cell | `{ text; }` or `{ children; }`, plus optional `align ? null` |
+| `text` (fragment) | `{ type = "text"; text; }` |
+| `footnoteRef` (fragment) | `{ type = "footnoteRef"; id; }` |
+| `link` (fragment) | `{ type = "link"; text; url; }` |
+```
 
 ## Nesting
 
 Every block accepts an optional `children` list of blocks.
-But 1-3 spaces of leading indentation carry no meaning in CommonMark outside list items and blockquotes —
-so by default, children render *flat* underneath their parent: blank-line separated, no indentation added,
+By default, children render *flat* underneath their parent: blank-line separated, no indentation added,
 exactly like top-level siblings.
-`children` is a grouping mechanism in the Nix source, not a visual one.
 
 ```nix
 mdnix.lib.render [
@@ -176,14 +168,12 @@ mdnix.lib.render [
 One per machine.
 ```
 
-`list` and `blockquote` (below) are the two constructs where nesting is real:
-their children do get indented or quoted, because that's what those constructs actually mean in markdown.
+`list` and `blockquote` (below) are the two constructs where nesting is real: their children get indented or quoted.
 
 ## Lists
 
 Items are ordinary blocks — typically `p` — given to `ul` (unordered) or `ol` (ordered).
-A nested sub-list attaches to an item with the same `kids` combinator used everywhere else;
-no special item wrapper is needed.
+A nested sub-list attaches to an item with `kids`.
 
 ```nix
 mdnix.lib.render [
@@ -203,9 +193,8 @@ mdnix.lib.render [
 ```
 
 A list is the one place `children` actually nests visually:
-the marker width (`"- "` or `"1. "`, wider for higher numbers) is real indentation CommonMark respects,
-unlike the flat default above.
-It also eats into `lineLength`, same as any other prefix that consumes width.
+the marker width (`"- "` or `"1. "`, wider for higher numbers) becomes real indentation,
+and eats into `lineLength` like any other prefix.
 
 ```nix
 mdnix.lib.render [
@@ -282,8 +271,8 @@ mdnix.lib.render [
 ## Blockquotes
 
 `quote children` wraps a list of blocks in a blockquote.
-Every line gets a `>` — blockquotes work line-by-line in markdown, not block-by-block —
-and nested blockquotes compound: an inner one's own `> ` lands inside the outer one's.
+Every line gets a `>` prefix.
+Nested blockquotes compound: an inner one's own `> ` lands inside the outer one's.
 
 ```nix
 mdnix.lib.render [
@@ -360,10 +349,9 @@ Fragment and structural children coexist freely in the same `children` list,
 told apart purely by type tag —
 the same way a `footnote` block living in `children` is content, not a nested sub-block.
 
-A block with an explicit `text` uses it as-is (the common case);
-a block with no `text` derives it from its fragment children instead.
-This is what lets a footnote reference land after one specific word,
-rather than only at the end of a block.
+A block with an explicit `text` uses it as-is (the common case).
+A block with no `text` derives it from its fragment children instead,
+letting a footnote reference land after one specific word rather than only at the end of a block.
 
 The `p` constructor auto-detects which shape you mean:
 a string builds `text`;
@@ -391,9 +379,7 @@ One per machine.[^naming] See below.
 
 ## Links
 
-A markdown link is inline for the same reason a footnote reference is:
-it needs to sit at an exact point inside prose, not attach to the end of a block.
-So `link` is a fragment too, not its own block type and not a literal `[text](url)` typed by hand.
+`link` is a fragment, not its own block type: `{ type = "link"; text; url; }`, placed inline in `children`.
 
 ```nix
 mdnix.lib.render [
@@ -422,9 +408,6 @@ A footnote has two parts:
 its *content*, declared once as a `footnote` block,
 and its *references* —
 the `[^id]` markers pointing at that content from wherever it's discussed.
-Both are structural, not hand-typed text,
-so a reference is always data you can transform (map over it, rename ids, check a document for orphans)
-instead of a substring buried in prose:
 
 - `footnote = [ id ... ]` on a `heading` or `paragraph` appends the marker(s) after that block's whole text — the common case, no fragments needed.
 - a `footnoteRef` fragment (see [Fragments](#fragments)) places a single marker at an exact point inside a block's text.
