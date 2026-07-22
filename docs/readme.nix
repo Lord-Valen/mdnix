@@ -201,14 +201,12 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
-      {
-        type = "heading";
-        level = 2;
-        text = "Hosts";
-        children = [ { type = "paragraph"; text = "One per machine."; } ];
-      }
-    ]
+    {
+      type = "heading";
+      level = 2;
+      text = "Hosts";
+      children = [ { type = "paragraph"; text = "One per machine."; } ];
+    }
   ''))
 
   (mdOut [
@@ -226,15 +224,13 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
-      {
-        type = "list";
-        children = [
-          { type = "paragraph"; text = "desktop"; }
-          { type = "paragraph"; text = "laptop"; }
-        ];
-      }
-    ]
+    {
+      type = "list";
+      children = [
+        { type = "paragraph"; text = "desktop"; }
+        { type = "paragraph"; text = "laptop"; }
+      ];
+    }
   ''))
 
   (mdOut [
@@ -251,13 +247,11 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
+    mdnix.lib.ul [
+      (mdnix.lib.p "Hosts")
       (mdnix.lib.ul [
-        (mdnix.lib.p "Hosts")
-        (mdnix.lib.ul [
-          (mdnix.lib.p "desktop")
-          (mdnix.lib.p "laptop")
-        ])
+        (mdnix.lib.p "desktop")
+        (mdnix.lib.p "laptop")
       ])
     ]
   ''))
@@ -278,17 +272,15 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
-      {
-        type = "list";
-        ordered = true;
-        children = [
-          { type = "paragraph"; text = "first"; }
-          { type = "paragraph"; text = "second"; }
-          { type = "paragraph"; text = "third"; }
-        ];
-      }
-    ]
+    {
+      type = "list";
+      ordered = true;
+      children = [
+        { type = "paragraph"; text = "first"; }
+        { type = "paragraph"; text = "second"; }
+        { type = "paragraph"; text = "third"; }
+      ];
+    }
   ''))
 
   (mdOut [
@@ -300,20 +292,18 @@ in
   ])
 
   (lang "nix" (code ''
-    mdnix.lib.render [
+    mdnix.lib.ol [
+      (mdnix.lib.p "one")
       (mdnix.lib.ol [
         (mdnix.lib.p "one")
-        (mdnix.lib.ol [
-          (mdnix.lib.p "one")
-          (mdnix.lib.p "two")
-        ])
         (mdnix.lib.p "two")
-        (mdnix.lib.ol [
-          (mdnix.lib.p "one")
-          (mdnix.lib.p "two")
-        ])
-        (mdnix.lib.p "three")
       ])
+      (mdnix.lib.p "two")
+      (mdnix.lib.ol [
+        (mdnix.lib.p "one")
+        (mdnix.lib.p "two")
+      ])
+      (mdnix.lib.p "three")
     ]
   ''))
 
@@ -342,14 +332,12 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
-      (mdnix.lib.loose (
-        mdnix.lib.ul [
-          { type = "paragraph"; text = "desktop"; }
-          { type = "paragraph"; text = "laptop"; }
-        ]
-      ))
-    ]
+    mdnix.lib.loose (
+      mdnix.lib.ul [
+        { type = "paragraph"; text = "desktop"; }
+        { type = "paragraph"; text = "laptop"; }
+      ]
+    )
   ''))
 
   (mdOut [
@@ -370,15 +358,13 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
-      {
-        type = "blockquote";
-        children = [
-          { type = "paragraph"; text = "First."; }
-          { type = "paragraph"; text = "Second."; }
-        ];
-      }
-    ]
+    {
+      type = "blockquote";
+      children = [
+        { type = "paragraph"; text = "First."; }
+        { type = "paragraph"; text = "Second."; }
+      ];
+    }
   ''))
 
   (mdOut [
@@ -391,18 +377,16 @@ in
   (p "Nesting one blockquote's children inside another compounds the prefix:")
 
   (lang "nix" (code ''
-    mdnix.lib.render [
-      {
-        type = "blockquote";
-        children = [
-          { type = "paragraph"; text = "Outer."; }
-          {
-            type = "blockquote";
-            children = [ { type = "paragraph"; text = "Inner."; } ];
-          }
-        ];
-      }
-    ]
+    {
+      type = "blockquote";
+      children = [
+        { type = "paragraph"; text = "Outer."; }
+        {
+          type = "blockquote";
+          children = [ { type = "paragraph"; text = "Inner."; } ];
+        }
+      ];
+    }
   ''))
 
   (mdOut [
@@ -479,7 +463,7 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
+    [
       {
         type = "paragraph";
         children = [
@@ -506,20 +490,18 @@ in
   (p "`link` is a fragment, not its own block type: `{ type = \"link\"; text; url; }`, placed inline in `children`.")
 
   (lang "nix" (code ''
-    mdnix.lib.render [
-      {
-        type = "paragraph";
-        children = [
-          { type = "text"; text = "See "; }
-          {
-            type = "link";
-            text = "the nixtamal manpage";
-            url = "https://nixtamal.toast.al/manpage/nixtamal-manifest.5/";
-          }
-          { type = "text"; text = " for details."; }
-        ];
-      }
-    ]
+    {
+      type = "paragraph";
+      children = [
+        { type = "text"; text = "See "; }
+        {
+          type = "link";
+          text = "the nixtamal manpage";
+          url = "https://nixtamal.toast.al/manpage/nixtamal-manifest.5/";
+        }
+        { type = "text"; text = " for details."; }
+      ];
+    }
   ''))
 
   (mdOut [
@@ -569,7 +551,7 @@ in
   '')
 
   (lang "nix" (code ''
-    mdnix.lib.render [
+    [
       { type = "heading"; level = 2; text = "Hosts"; footnote = [ "naming" ]; }
       { type = "paragraph"; text = "One per machine."; }
       { type = "footnote"; id = "naming"; text = "Hostnames match room labels."; }
@@ -585,7 +567,7 @@ in
   (p "\"b\" is declared first here, but referenced second — it renders second:")
 
   (lang "nix" (code ''
-    mdnix.lib.render [
+    [
       { type = "footnote"; id = "b"; text = "Second."; }
       { type = "footnote"; id = "a"; text = "First."; }
       { type = "paragraph"; text = "Body."; footnote = [ "a" "b" ]; }

@@ -132,14 +132,12 @@ By default, children render *flat* underneath their parent: blank-line separated
 exactly like top-level siblings.
 
 ```nix
-mdnix.lib.render [
-  {
-    type = "heading";
-    level = 2;
-    text = "Hosts";
-    children = [ { type = "paragraph"; text = "One per machine."; } ];
-  }
-]
+{
+  type = "heading";
+  level = 2;
+  text = "Hosts";
+  children = [ { type = "paragraph"; text = "One per machine."; } ];
+}
 ```
 
 ```markdown
@@ -157,15 +155,13 @@ A `list` or `blockquote` placed right after an item is that item's nested conten
 nesting in the Nix source mirrors nesting in the rendered markdown, no combinator needed.
 
 ```nix
-mdnix.lib.render [
-  {
-    type = "list";
-    children = [
-      { type = "paragraph"; text = "desktop"; }
-      { type = "paragraph"; text = "laptop"; }
-    ];
-  }
-]
+{
+  type = "list";
+  children = [
+    { type = "paragraph"; text = "desktop"; }
+    { type = "paragraph"; text = "laptop"; }
+  ];
+}
 ```
 
 ```markdown
@@ -178,13 +174,11 @@ the marker width (`"- "` or `"1. "`, wider for higher numbers) becomes real inde
 and eats into `lineLength` like any other prefix.
 
 ```nix
-mdnix.lib.render [
+mdnix.lib.ul [
+  (mdnix.lib.p "Hosts")
   (mdnix.lib.ul [
-    (mdnix.lib.p "Hosts")
-    (mdnix.lib.ul [
-      (mdnix.lib.p "desktop")
-      (mdnix.lib.p "laptop")
-    ])
+    (mdnix.lib.p "desktop")
+    (mdnix.lib.p "laptop")
   ])
 ]
 ```
@@ -199,17 +193,15 @@ mdnix.lib.render [
 wider markers (`"10. "` vs `"1. "`) indent nested content further to match.
 
 ```nix
-mdnix.lib.render [
-  {
-    type = "list";
-    ordered = true;
-    children = [
-      { type = "paragraph"; text = "first"; }
-      { type = "paragraph"; text = "second"; }
-      { type = "paragraph"; text = "third"; }
-    ];
-  }
-]
+{
+  type = "list";
+  ordered = true;
+  children = [
+    { type = "paragraph"; text = "first"; }
+    { type = "paragraph"; text = "second"; }
+    { type = "paragraph"; text = "third"; }
+  ];
+}
 ```
 
 ```markdown
@@ -219,20 +211,18 @@ mdnix.lib.render [
 ```
 
 ```nix
-mdnix.lib.render [
+mdnix.lib.ol [
+  (mdnix.lib.p "one")
   (mdnix.lib.ol [
     (mdnix.lib.p "one")
-    (mdnix.lib.ol [
-      (mdnix.lib.p "one")
-      (mdnix.lib.p "two")
-    ])
     (mdnix.lib.p "two")
-    (mdnix.lib.ol [
-      (mdnix.lib.p "one")
-      (mdnix.lib.p "two")
-    ])
-    (mdnix.lib.p "three")
   ])
+  (mdnix.lib.p "two")
+  (mdnix.lib.ol [
+    (mdnix.lib.p "one")
+    (mdnix.lib.p "two")
+  ])
+  (mdnix.lib.p "three")
 ]
 ```
 
@@ -253,14 +243,12 @@ a loose one does.
 Blockquotes use the same `tight`/`loose` mechanism.
 
 ```nix
-mdnix.lib.render [
-  (mdnix.lib.loose (
-    mdnix.lib.ul [
-      { type = "paragraph"; text = "desktop"; }
-      { type = "paragraph"; text = "laptop"; }
-    ]
-  ))
-]
+mdnix.lib.loose (
+  mdnix.lib.ul [
+    { type = "paragraph"; text = "desktop"; }
+    { type = "paragraph"; text = "laptop"; }
+  ]
+)
 ```
 
 ```markdown
@@ -276,15 +264,13 @@ Every line gets a `>` prefix.
 Nested blockquotes compound: an inner one's own `> ` lands inside the outer one's.
 
 ```nix
-mdnix.lib.render [
-  {
-    type = "blockquote";
-    children = [
-      { type = "paragraph"; text = "First."; }
-      { type = "paragraph"; text = "Second."; }
-    ];
-  }
-]
+{
+  type = "blockquote";
+  children = [
+    { type = "paragraph"; text = "First."; }
+    { type = "paragraph"; text = "Second."; }
+  ];
+}
 ```
 
 ```markdown
@@ -296,18 +282,16 @@ mdnix.lib.render [
 Nesting one blockquote's children inside another compounds the prefix:
 
 ```nix
-mdnix.lib.render [
-  {
-    type = "blockquote";
-    children = [
-      { type = "paragraph"; text = "Outer."; }
-      {
-        type = "blockquote";
-        children = [ { type = "paragraph"; text = "Inner."; } ];
-      }
-    ];
-  }
-]
+{
+  type = "blockquote";
+  children = [
+    { type = "paragraph"; text = "Outer."; }
+    {
+      type = "blockquote";
+      children = [ { type = "paragraph"; text = "Inner."; } ];
+    }
+  ];
+}
 ```
 
 ```markdown
@@ -359,7 +343,7 @@ a string builds `text`;
 a list containing fragments builds `children` instead.
 
 ```nix
-mdnix.lib.render [
+[
   {
     type = "paragraph";
     children = [
@@ -383,20 +367,18 @@ One per machine.[^naming] See below.
 `link` is a fragment, not its own block type: `{ type = "link"; text; url; }`, placed inline in `children`.
 
 ```nix
-mdnix.lib.render [
-  {
-    type = "paragraph";
-    children = [
-      { type = "text"; text = "See "; }
-      {
-        type = "link";
-        text = "the nixtamal manpage";
-        url = "https://nixtamal.toast.al/manpage/nixtamal-manifest.5/";
-      }
-      { type = "text"; text = " for details."; }
-    ];
-  }
-]
+{
+  type = "paragraph";
+  children = [
+    { type = "text"; text = "See "; }
+    {
+      type = "link";
+      text = "the nixtamal manpage";
+      url = "https://nixtamal.toast.al/manpage/nixtamal-manifest.5/";
+    }
+    { type = "text"; text = " for details."; }
+  ];
+}
 ```
 
 ```markdown
@@ -426,7 +408,7 @@ appended after every referenced one in declaration order,
 since there's no reference order to place it by.
 
 ```nix
-mdnix.lib.render [
+[
   { type = "heading"; level = 2; text = "Hosts"; footnote = [ "naming" ]; }
   { type = "paragraph"; text = "One per machine."; }
   { type = "footnote"; id = "naming"; text = "Hostnames match room labels."; }
@@ -444,7 +426,7 @@ One per machine.
 "b" is declared first here, but referenced second — it renders second:
 
 ```nix
-mdnix.lib.render [
+[
   { type = "footnote"; id = "b"; text = "Second."; }
   { type = "footnote"; id = "a"; text = "First."; }
   { type = "paragraph"; text = "Body."; footnote = [ "a" "b" ]; }
