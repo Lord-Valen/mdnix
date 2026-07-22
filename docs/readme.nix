@@ -233,7 +233,8 @@ in
 
   (p ''
     Items are ordinary blocks — typically `p` — given to `ul` (unordered) or `ol` (ordered).
-    A nested sub-list attaches to an item with `kids`.
+    A `list` or `blockquote` placed right after an item is that item's nested content, not a new sibling item —
+    nesting in the Nix source mirrors nesting in the rendered markdown, no combinator needed.
   '')
 
   (lang "nix" (code ''
@@ -264,24 +265,22 @@ in
   (lang "nix" (code ''
     mdnix.lib.render [
       (mdnix.lib.ul [
-        (mdnix.lib.kids [
-          (mdnix.lib.ul [
-            (mdnix.lib.p "desktop")
-            (mdnix.lib.p "laptop")
-          ])
-        ] (mdnix.lib.p "Hosts"))
+        (mdnix.lib.p "Hosts")
+        (mdnix.lib.ul [
+          (mdnix.lib.p "desktop")
+          (mdnix.lib.p "laptop")
+        ])
       ])
     ]
   ''))
 
   (mdOut [
     (ul [
-      (kids [
-        (ul [
-          (p "desktop")
-          (p "laptop")
-        ])
-      ] (p "Hosts"))
+      (p "Hosts")
+      (ul [
+        (p "desktop")
+        (p "laptop")
+      ])
     ])
   ])
 
@@ -315,18 +314,16 @@ in
   (lang "nix" (code ''
     mdnix.lib.render [
       (mdnix.lib.ol [
-        (mdnix.lib.kids [
-          (mdnix.lib.ol [
-            (mdnix.lib.p "one")
-            (mdnix.lib.p "two")
-          ])
-        ] (mdnix.lib.p "one"))
-        (mdnix.lib.kids [
-          (mdnix.lib.ol [
-            (mdnix.lib.p "one")
-            (mdnix.lib.p "two")
-          ])
-        ] (mdnix.lib.p "two"))
+        (mdnix.lib.p "one")
+        (mdnix.lib.ol [
+          (mdnix.lib.p "one")
+          (mdnix.lib.p "two")
+        ])
+        (mdnix.lib.p "two")
+        (mdnix.lib.ol [
+          (mdnix.lib.p "one")
+          (mdnix.lib.p "two")
+        ])
         (mdnix.lib.p "three")
       ])
     ]
@@ -334,18 +331,16 @@ in
 
   (mdOut [
     (ol [
-      (kids [
-        (ol [
-          (p "one")
-          (p "two")
-        ])
-      ] (p "one"))
-      (kids [
-        (ol [
-          (p "one")
-          (p "two")
-        ])
-      ] (p "two"))
+      (p "one")
+      (ol [
+        (p "one")
+        (p "two")
+      ])
+      (p "two")
+      (ol [
+        (p "one")
+        (p "two")
+      ])
       (p "three")
     ])
   ])

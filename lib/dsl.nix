@@ -26,6 +26,27 @@ let
   # e.g. `{ text = "Age"; align = "right"; }`) passes through unchanged;
   # anything else is raw content that still needs wrapping.
   toCell = content: if lib.isAttrs content then content else textOrFragments { } content;
+
+  # A nesting construct (list or blockquote — the two block types that
+  # actually indent, per lib/render/blocks.nix's isNestingConstruct)
+  # right after an item is that item's nested content, not a new
+  # sibling item — nesting in the Nix source mirrors nesting in the
+  # rendered markdown. A leading one has no preceding item to attach
+  # to, so it falls back to being its own item.
+  isNestingConstruct = item: item.type or null == "list" || item.type or null == "blockquote";
+  attachNestedConstructs =
+    items:
+    lib.foldl' (
+      acc: item:
+      if isNestingConstruct item && acc != [ ] then
+        let
+          init = lib.init acc;
+          last = lib.last acc;
+        in
+        init ++ [ (last // { children = (last.children or [ ]) ++ [ item ]; }) ]
+      else
+        acc ++ [ item ]
+    ) [ ] items;
 in
 rec {
   # Escape hatch to stop preserving newlines in a multiline string.
@@ -74,12 +95,12 @@ rec {
   };
   ul = items: {
     type = "list";
-    children = items;
+    children = attachNestedConstructs items;
   };
   ol = items: {
     type = "list";
     ordered = true;
-    children = items;
+    children = attachNestedConstructs items;
   };
   table = header: rows: {
     type = "table";

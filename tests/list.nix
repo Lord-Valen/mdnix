@@ -331,20 +331,97 @@ lib.debug.runTests {
     };
   };
 
-  # A nested sub-list attaches via the same kids combinator used
-  # everywhere else — no special-casing needed for list items.
-  testUlAndKidsComposeForNesting = {
+  # A blockquote is a nesting construct too — same auto-attach applies,
+  # not just to lists.
+  testUlAutoAttachesTrailingBlockquoteToPrecedingItem = {
     expr = render [
       (md.ul [
+        (md.p "Note")
+        (md.quote [ (md.p "Quoted.") ])
+      ])
+    ];
+    expected = "- Note\n  > Quoted.";
+  };
+
+  # A list appearing right after an item in
+  # the items array is that item's nested sub-list, not a new sibling
+  # item — nesting in the Nix source mirrors nesting in the rendered
+  # markdown, no combinator required.
+  testUlAutoAttachesTrailingListToPrecedingItem = {
+    expr = md.ul [
+      (md.p "Hosts")
+      (md.ul [
+        (md.p "desktop")
+        (md.p "laptop")
+      ])
+    ];
+    expected = {
+      type = "list";
+      children = [
         (md.kids [
           (md.ul [
             (md.p "desktop")
             (md.p "laptop")
           ])
         ] (md.p "Hosts"))
+      ];
+    };
+  };
+
+  testUlAndAutoAttachComposeForNesting = {
+    expr = render [
+      (md.ul [
+        (md.p "Hosts")
+        (md.ul [
+          (md.p "desktop")
+          (md.p "laptop")
+        ])
       ])
     ];
     expected = "- Hosts\n  - desktop\n  - laptop";
+  };
+
+  # Matches testNestedOrderedListsEachRestartNumbering above, but
+  # written the way an author actually writes it: sub-lists placed
+  # directly after the item they belong to, no wrapper call.
+  testOlAutoAttachesMultipleNestedLists = {
+    expr = render [
+      (md.ol [
+        (md.p "one")
+        (md.ol [
+          (md.p "one")
+          (md.p "two")
+        ])
+        (md.p "two")
+        (md.ol [
+          (md.p "one")
+          (md.p "two")
+        ])
+        (md.p "three")
+      ])
+    ];
+    expected = ''
+      1. one
+         1. one
+         2. two
+      2. two
+         1. one
+         2. two
+      3. three'';
+  };
+
+  # A list with nothing before it has no item to attach to, so it
+  # stays as its own item — same fallback as any other item.
+  testUlLeadingListStaysAsOwnItem = {
+    expr = md.ul [
+      (md.ul [ (md.p "desktop") ])
+    ];
+    expected = {
+      type = "list";
+      children = [
+        (md.ul [ (md.p "desktop") ])
+      ];
+    };
   };
 
 }

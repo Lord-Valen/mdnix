@@ -166,7 +166,8 @@ One per machine.
 ## Lists
 
 Items are ordinary blocks — typically `p` — given to `ul` (unordered) or `ol` (ordered).
-A nested sub-list attaches to an item with `kids`.
+A `list` or `blockquote` placed right after an item is that item's nested content, not a new sibling item —
+nesting in the Nix source mirrors nesting in the rendered markdown, no combinator needed.
 
 ```nix
 mdnix.lib.render [
@@ -192,12 +193,11 @@ and eats into `lineLength` like any other prefix.
 ```nix
 mdnix.lib.render [
   (mdnix.lib.ul [
-    (mdnix.lib.kids [
-      (mdnix.lib.ul [
-        (mdnix.lib.p "desktop")
-        (mdnix.lib.p "laptop")
-      ])
-    ] (mdnix.lib.p "Hosts"))
+    (mdnix.lib.p "Hosts")
+    (mdnix.lib.ul [
+      (mdnix.lib.p "desktop")
+      (mdnix.lib.p "laptop")
+    ])
   ])
 ]
 ```
@@ -234,18 +234,16 @@ mdnix.lib.render [
 ```nix
 mdnix.lib.render [
   (mdnix.lib.ol [
-    (mdnix.lib.kids [
-      (mdnix.lib.ol [
-        (mdnix.lib.p "one")
-        (mdnix.lib.p "two")
-      ])
-    ] (mdnix.lib.p "one"))
-    (mdnix.lib.kids [
-      (mdnix.lib.ol [
-        (mdnix.lib.p "one")
-        (mdnix.lib.p "two")
-      ])
-    ] (mdnix.lib.p "two"))
+    (mdnix.lib.p "one")
+    (mdnix.lib.ol [
+      (mdnix.lib.p "one")
+      (mdnix.lib.p "two")
+    ])
+    (mdnix.lib.p "two")
+    (mdnix.lib.ol [
+      (mdnix.lib.p "one")
+      (mdnix.lib.p "two")
+    ])
     (mdnix.lib.p "three")
   ])
 ]
