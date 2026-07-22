@@ -85,12 +85,12 @@ in
         "paragraph; a string is `text` as-is (a multiline string literal works directly, sembr line breaks intact); a list containing fragments becomes `children` instead (see [Fragments](#fragments))"
       ]
       [ "`code text`" "code block, no language by default (see `lang` below)" ]
-      [ "`fn id text`" "footnote content, `text` a plain string like `p`" ]
-      [ "`ul items` / `ol items`" "unordered/ordered list (see [Lists](#lists))" ]
-      [ "`quote children`" "blockquote (see [Blockquotes](#blockquotes))" ]
+      [ "[`fn id text`](#footnotes)" "footnote content, `text` a plain string like `p`" ]
+      [ "[`ul items` / `ol items`](#lists)" "unordered/ordered list" ]
+      [ "[`quote children`](#blockquotes)" "blockquote" ]
       [
-        "`text text` / `fnref id` / `ln text url`"
-        "three fragment types, for use inside `p` or `children` (see [Fragments](#fragments), [Links](#links))"
+        "[`text text` / `fnref id` / `ln text url`](#fragments)"
+        "three fragment types, for use inside `p` or `children` (see [Links](#links) for `ln`)"
       ]
     ]
   )
@@ -556,7 +556,7 @@ in
         "after that block's whole text — the common case, no fragments needed"
       ]
       [
-        "a `footnoteRef` fragment (see [Fragments](#fragments))"
+        "a `footnoteRef` [fragment](#fragments)"
         "at an exact point inside a block's text"
       ]
     ]
