@@ -20,6 +20,12 @@ let
       else
         { text = joinLines content; }
     );
+
+  # A table cell is text-or-fragments like any other block content, just
+  # without a `type` tag. An already-built cell (a hand-written attrset,
+  # e.g. `{ text = "Age"; align = "right"; }`) passes through unchanged;
+  # anything else is raw content that still needs wrapping.
+  toCell = content: if lib.isAttrs content then content else textOrFragments { } content;
 in
 rec {
   # Escape hatch to stop preserving newlines in a multiline string.
@@ -75,6 +81,11 @@ rec {
     ordered = true;
     children = items;
   };
+  table = header: rows: {
+    type = "table";
+    header = map toCell header;
+    rows = map (row: map toCell row) rows;
+  };
 
   # Attach optional extras by name instead of exposing `//` at the call site.
   # Extras come first, block last: pipe-friendly (`block |> kids [...]`).
@@ -82,4 +93,5 @@ rec {
   refs = ids: block: block // { footnote = ids; };
   lang = language: block: block // { lang = language; };
   loose = block: block // { tight = false; };
+  align = alignment: content: (toCell content) // { align = alignment; };
 }

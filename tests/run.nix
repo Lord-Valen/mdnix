@@ -33,4 +33,12 @@ import ./default.nix { inherit lib render renderWith; }
     renderWith
     ;
 }
+++ import ./table.nix {
+  inherit
+    lib
+    md
+    render
+    renderWith
+    ;
+}
 ++ import ./docs.nix { inherit lib; }

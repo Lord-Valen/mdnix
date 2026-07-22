@@ -21,6 +21,8 @@ let
     ul
     ol
     quote
+    table
+    align
     render
     renderWith
     ;
@@ -202,6 +204,8 @@ in
     - `footnote` — `{ type = "footnote"; id; text; }`
     - `list` — `{ type = "list"; ordered ? false; children; }` (see [Lists](#lists))
     - `blockquote` — `{ type = "blockquote"; children; }` (see [Blockquotes](#blockquotes))
+    - `table` — `{ type = "table"; header; rows; }`, `header` a list of cells, `rows` a list of cell lists, one per row (see [Tables](#tables))
+    - table cell — `{ text; }` or `{ children; }` like any other text-or-fragments content, plus optional `align ? null`
     - `text` (fragment) — `{ type = "text"; text; }`
     - `footnoteRef` (fragment) — `{ type = "footnoteRef"; id; }`
     - `link` (fragment) — `{ type = "link"; text; url; }`
@@ -407,6 +411,48 @@ in
       (p "Outer.")
       (quote [ (p "Inner.") ])
     ])
+  ])
+
+  (h 2 "Tables")
+
+  (p ''
+    `table header rows` builds a GFM pipe table.
+    `header` is a list of cells.
+    `rows` is a list of cell lists, one per row.
+    Cells are text-or-fragments like any other block content, so a link or footnote reference can land inside one.
+    `align "left"/"center"/"right" content` attaches column alignment to a header cell;
+    a cell can also be written directly as `{ text; align ? null; }`.
+  '')
+
+  (lang "nix" (code ''
+    mdnix.lib.table
+      [ (mdnix.lib.align "left" "Name") { text = "Age"; align = "right"; } ]
+      [
+        [ "Alice" "30" ]
+        [ "Bob" "25" ]
+      ]
+  ''))
+
+  (mdOut [
+    (table
+      [
+        (align "left" "Name")
+        {
+          text = "Age";
+          align = "right";
+        }
+      ]
+      [
+        [
+          "Alice"
+          "30"
+        ]
+        [
+          "Bob"
+          "25"
+        ]
+      ]
+    )
   ])
 
   (h 2 "Fragments")

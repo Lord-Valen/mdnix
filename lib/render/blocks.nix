@@ -37,6 +37,21 @@ let
   onlyStructural = lib.filter (child: !isFootnote child && !isFragment child);
   childrenOf = block: onlyStructural (block.children or [ ]);
 
+  # A literal "|" inside cell text would read as a column boundary.
+  escapeCell = cell: lib.replaceStrings [ "|" ] [ "\\|" ] (getText cell);
+  rawTableRow = cells: "| " + lib.concatStringsSep " | " cells + " |";
+  renderTableRow = cells: rawTableRow (map escapeCell cells);
+  alignMarker =
+    align:
+    if align == "left" then
+      ":---"
+    else if align == "center" then
+      ":---:"
+    else if align == "right" then
+      "---:"
+    else
+      "---";
+
   renderSelf =
     cfg: width: block:
     let
@@ -64,6 +79,19 @@ let
           in
           withPrefix prefix (
             wrapBlock (if effectiveWidth == null then null else effectiveWidth - lib.stringLength prefix) block
+          );
+        table =
+          { header, rows, ... }:
+          let
+            aligns = map (c: c.align or null) header;
+            separatorRow = rawTableRow (map alignMarker aligns);
+          in
+          lib.concatStringsSep "\n" (
+            [
+              (renderTableRow header)
+              separatorRow
+            ]
+            ++ map renderTableRow rows
           );
       };
     in
