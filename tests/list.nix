@@ -358,12 +358,15 @@ lib.debug.runTests {
     expected = {
       type = "list";
       children = [
-        (md.kids [
-          (md.ul [
-            (md.p "desktop")
-            (md.p "laptop")
-          ])
-        ] (md.p "Hosts"))
+        ((md.p "Hosts")
+        // {
+          children = [
+            (md.ul [
+              (md.p "desktop")
+              (md.p "laptop")
+            ])
+          ];
+        })
       ];
     };
   };

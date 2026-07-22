@@ -109,8 +109,7 @@ rec {
   };
 
   # Attach optional extras by name instead of exposing `//` at the call site.
-  # Extras come first, block last: pipe-friendly (`block |> kids [...]`).
-  kids = children: block: block // { inherit children; };
+  # Extras come first, block last: pipe-friendly (`block |> refs [...]`).
   refs = ids: block: block // { footnote = ids; };
   lang = language: block: block // { lang = language; };
   loose = block: block // { tight = false; };

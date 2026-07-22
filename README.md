@@ -48,22 +48,9 @@ Optional extras attach through combinators — verbs applied to a block, not a r
 
 | Combinator | Effect |
 | :--- | :--- |
-| `kids children block` | attaches `children` to `block` |
 | `refs ids block` | attaches `footnote = ids` to `block` |
 | `lang language block` | attaches `lang` to `block` (used by `code`) |
 | [`loose block`](#lists) | attaches `tight = false` to `block` |
-
-```nix
-mdnix.lib.render [
-  (mdnix.lib.kids [ (mdnix.lib.p "One per machine.") ] (mdnix.lib.h 2 "Hosts"))
-]
-```
-
-```markdown
-## Hosts
-
-One per machine.
-```
 
 ## Config
 
@@ -440,13 +427,8 @@ since there's no reference order to place it by.
 
 ```nix
 mdnix.lib.render [
-  {
-    type = "heading";
-    level = 2;
-    text = "Hosts";
-    footnote = [ "naming" ];
-    children = [ { type = "paragraph"; text = "One per machine."; } ];
-  }
+  { type = "heading"; level = 2; text = "Hosts"; footnote = [ "naming" ]; }
+  { type = "paragraph"; text = "One per machine."; }
   { type = "footnote"; id = "naming"; text = "Hostnames match room labels."; }
 ]
 ```

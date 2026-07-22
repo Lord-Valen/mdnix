@@ -138,9 +138,9 @@ lib.debug.runTests {
     };
   };
 
-  # lang attaches the language the same way kids/refs attach children/
-  # footnote — a named combinator instead of a positional argument that
-  # would need an empty-string placeholder for the common no-lang case.
+  # lang attaches the language the same way refs attaches footnote ids —
+  # a named combinator instead of a positional argument that would need
+  # an empty-string placeholder for the common no-lang case.
   testLangAttachesLanguage = {
     expr = md.lang "bash" (md.code "nh os switch -f ./system.nix");
     expected = {
@@ -214,16 +214,6 @@ lib.debug.runTests {
     };
   };
 
-  testKidsAttachesChildren = {
-    expr = md.kids [ (md.p "One per machine.") ] (md.h 2 "Hosts");
-    expected = {
-      type = "heading";
-      level = 2;
-      text = "Hosts";
-      children = [ (md.p "One per machine.") ];
-    };
-  };
-
   testRefsAttachesFootnoteIds = {
     expr = md.refs [ "naming" ] (md.h 2 "Hosts");
     expected = {
@@ -232,21 +222,6 @@ lib.debug.runTests {
       text = "Hosts";
       footnote = [ "naming" ];
     };
-  };
-
-  # kids/refs compose by ordinary function application, no merge operator
-  # visible at the call site.
-  testKidsAndRefsCompose = {
-    expr = render [
-      (md.kids [ (md.p "One per machine.") ] (md.refs [ "naming" ] (md.h 2 "Hosts")))
-      (md.fn "naming" "Hostnames match room labels.")
-    ];
-    expected = ''
-      ## Hosts[^naming]
-
-      One per machine.
-
-      [^naming]: Hostnames match room labels.'';
   };
 
   # p auto-detects: a list of strings is sembr lines (joined with "\n"

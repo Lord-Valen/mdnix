@@ -15,7 +15,6 @@ let
     text
     fnref
     ln
-    kids
     refs
     loose
     flow
@@ -27,10 +26,6 @@ let
     render
     renderWith
     ;
-
-  # Reused twice (Constructors and Nesting sections), unlike the other
-  # examples below which each appear only once and are inlined instead.
-  nestingExample = [ (kids [ (p "One per machine.") ] (h 2 "Hosts")) ];
 
   # Doc-local sugar for the repeated "show the markdown output of these
   # blocks" demo pattern. Not exported from mdnix.lib — this is about
@@ -106,20 +101,11 @@ in
       (align "left" "Effect")
     ]
     [
-      [ "`kids children block`" "attaches `children` to `block`" ]
       [ "`refs ids block`" "attaches `footnote = ids` to `block`" ]
       [ "`lang language block`" "attaches `lang` to `block` (used by `code`)" ]
       [ "[`loose block`](#lists)" "attaches `tight = false` to `block`" ]
     ]
   )
-
-  (lang "nix" (code ''
-    mdnix.lib.render [
-      (mdnix.lib.kids [ (mdnix.lib.p "One per machine.") ] (mdnix.lib.h 2 "Hosts"))
-    ]
-  ''))
-
-  (mdOut nestingExample)
 
   (h 2 "Config")
 
@@ -225,7 +211,9 @@ in
     ]
   ''))
 
-  (mdOut nestingExample)
+  (mdOut [
+    ((h 2 "Hosts") // { children = [ (p "One per machine.") ]; })
+  ])
 
   (p "`list` and `blockquote` (below) are the two constructs where nesting is real: their children get indented or quoted.")
 
@@ -582,19 +570,15 @@ in
 
   (lang "nix" (code ''
     mdnix.lib.render [
-      {
-        type = "heading";
-        level = 2;
-        text = "Hosts";
-        footnote = [ "naming" ];
-        children = [ { type = "paragraph"; text = "One per machine."; } ];
-      }
+      { type = "heading"; level = 2; text = "Hosts"; footnote = [ "naming" ]; }
+      { type = "paragraph"; text = "One per machine."; }
       { type = "footnote"; id = "naming"; text = "Hostnames match room labels."; }
     ]
   ''))
 
   (mdOut [
-    (kids [ (p "One per machine.") ] (refs [ "naming" ] (h 2 "Hosts")))
+    (refs [ "naming" ] (h 2 "Hosts"))
+    (p "One per machine.")
     (fn "naming" "Hostnames match room labels.")
   ])
 
