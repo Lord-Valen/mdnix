@@ -27,17 +27,22 @@ One per machine.
 
 ## Constructors
 
-`mdnix.lib` exports a constructor per block type, terser than the raw attrset:
+`mdnix.lib` exports a constructor per block type, terser than the raw attrset.
+`p content` also builds `text`/`footnoteRef`/`link` fragments as `children` when `content` is a list (see [Fragments](#fragments)).
 
-| Constructor | Builds |
-| :--- | :--- |
-| `h level text` | heading |
-| `p content` | paragraph; a string is `text` as-is (a multiline string literal works directly, sembr line breaks intact); a list containing fragments becomes `children` instead (see [Fragments](#fragments)) |
-| `code text` | code block, no language by default (see `lang` below) |
-| [`fn id text`](#footnotes) | footnote content, `text` a plain string like `p` |
-| [`ul items` / `ol items`](#lists) | unordered/ordered list |
-| [`quote children`](#blockquotes) | blockquote |
-| [`text text` / `fnref id` / `ln text url`](#fragments) | three fragment types, for use inside `p` or `children` (see [Links](#links) for `ln`) |
+| Type | Constructor | Shape |
+| :--- | :--- | :--- |
+| `heading` | `h level text` | `{ type = "heading"; level; text; footnote ? [ ]; }` |
+| `paragraph` | `p content` | `{ type = "paragraph"; text; footnote ? [ ]; }` |
+| `code` | `code text` | `{ type = "code"; lang ? ""; text; }` |
+| [`footnote`](#footnotes) | `fn id text` | `{ type = "footnote"; id; text; }` |
+| [`list`](#lists) | `ul items` / `ol items` | `{ type = "list"; ordered ? false; children; }` |
+| [`blockquote`](#blockquotes) | `quote children` | `{ type = "blockquote"; children; }` |
+| [`table`](#tables) | `table header rows` | `{ type = "table"; header; rows; }` |
+| table cell | `align alignment content` | `{ text; }` or `{ children; }`, plus optional `align ? null` |
+| [`text`](#fragments) (fragment) | `text text` | `{ type = "text"; text; }` |
+| [`footnoteRef`](#fragments) (fragment) | `fnref id` | `{ type = "footnoteRef"; id; }` |
+| [`link`](#links) (fragment) | `ln text url` | `{ type = "link"; text; url; }` |
 
 Optional extras (`children`, `footnote`) attach through `kids`/`refs` — verbs applied to a block, not a raw attrset merge:
 
@@ -130,22 +135,6 @@ four
 
 ATX headings (`## text`) are single-line by markdown syntax.
 `lineLength` never touches heading text.
-
-## Block types
-
-| Type | Shape |
-| :--- | :--- |
-| `heading` | `{ type = "heading"; level; text; footnote ? [ ]; }` |
-| `paragraph` | `{ type = "paragraph"; text; footnote ? [ ]; }` |
-| `code` | `{ type = "code"; lang ? ""; text; }` |
-| [`footnote`](#footnotes) | `{ type = "footnote"; id; text; }` |
-| [`list`](#lists) | `{ type = "list"; ordered ? false; children; }` |
-| [`blockquote`](#blockquotes) | `{ type = "blockquote"; children; }` |
-| [`table`](#tables) | `{ type = "table"; header; rows; }` |
-| table cell | `{ text; }` or `{ children; }`, plus optional `align ? null` |
-| [`text`](#fragments) (fragment) | `{ type = "text"; text; }` |
-| [`footnoteRef`](#fragments) (fragment) | `{ type = "footnoteRef"; id; }` |
-| [`link`](#links) (fragment) | `{ type = "link"; text; url; }` |
 
 ## Nesting
 
